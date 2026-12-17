@@ -71,7 +71,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* ---------- Catalog ---------- */
 .main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 12px 28px; }
-.rail { min-width: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--toph, 114px)); z-index: 15; background: var(--bg); margin: -12px calc(-1 * var(--gr)) 0 calc(-1 * var(--gl)); padding: 10px var(--gr) 0 var(--gl); transition: box-shadow .15s; }
+.rail { display: none; min-width: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--toph, 114px)); z-index: 15; background: var(--bg); margin: -12px calc(-1 * var(--gr)) 0 calc(-1 * var(--gl)); padding: 10px var(--gr) 0 var(--gl); transition: box-shadow .15s; }
 .rail.stuck { box-shadow: 0 1px 0 var(--line), 0 6px 12px -8px rgba(0,0,0,.18); }
 .rail h2 { display: none; }
 .cats { list-style: none; margin: 0 calc(-1 * var(--gr)) 0 calc(-1 * var(--gl)); padding: 2px var(--gr) 8px var(--gl); display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
@@ -96,6 +96,28 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .chip[aria-pressed="true"] { background: var(--leaf-soft); border-color: var(--leaf); font-weight: 600; }
 
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* Phone: home = category tiles; inside a category = sticky back bar + optional type select */
+.head, .subs, .card .meta { display: none; }
+#vCatalog:not(.home) .intro { display: none; }
+.intro p:not(.eyebrow) { display: none; }
+.home .grid, .home .more, .home .empty, .home .mbar, .home .cpvline, .home .subsel { display: none !important; }
+.tiles { display: none; }
+.home .tiles { display: flex; flex-direction: column; gap: 10px; }
+.tiles h2 { margin: 4px 0 0; font-size: 18px; font-weight: 700; }
+.tilegrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tile { display: flex; flex-direction: column; text-align: left; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; cursor: pointer; color: var(--ink); font: inherit; }
+.tile .ti { aspect-ratio: 4 / 3; width: 100%; background: var(--surface-2); display: grid; place-items: center; overflow: hidden; }
+.tile .ti img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile .tt { padding: 9px 10px 11px; display: flex; flex-direction: column; gap: 2px; }
+.tile strong { font-size: 14px; line-height: 1.25; font-weight: 600; }
+.tile span.n { font-size: 12px; color: var(--muted); }
+.mbar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--toph, 114px)); z-index: 15; background: var(--bg); margin: -12px calc(-1 * var(--gr)) 0 calc(-1 * var(--gl)); padding: 8px var(--gr) 8px var(--gl); display: flex; align-items: center; gap: 10px; box-shadow: 0 1px 0 var(--line); }
+.mback { flex: none; display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 12px 0 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font: inherit; font-weight: 600; font-size: 14px; color: var(--leaf-dark); cursor: pointer; }
+.mback svg { width: 18px; height: 18px; }
+.mt { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.mt strong { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt span { font-size: 12px; color: var(--muted); }
+.subsel { height: 42px; width: 100%; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 0 14px; font: inherit; font-size: 15px; color: var(--ink); }
 .card { position: relative; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-width: 0; }
 .card .open { appearance: none; border: 0; background: none; padding: 0; margin: 0; text-align: left; cursor: pointer; display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .card .open:focus-visible { outline: 2px solid var(--leaf); outline-offset: -2px; border-radius: 12px; }
@@ -215,6 +237,7 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
 
 /* ---------- Larger screens ---------- */
 @media (min-width: 560px) {
+  .tilegrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bar-actions { flex-direction: row; }
@@ -241,6 +264,8 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
   .intro .wrap { padding-block: 22px 24px; }
   .intro h1 { font-size: 32px; }
   .main { grid-template-columns: 260px minmax(0, 1fr); gap: 28px; padding-block: 24px 48px; }
+  .head { display: flex; } .subs { display: flex; } .card .meta { display: block; } .rail { display: block; }
+  #vCatalog:not(.home) .intro, .intro p:not(.eyebrow) { display: block; } .mbar, .subsel, .home .tiles { display: none !important; }
   .rail { position: sticky; top: 96px; z-index: auto; align-self: start; max-height: calc(100vh - 112px); overflow: auto; margin: 0; padding: 0; background: none; }
   .rail.stuck { box-shadow: none; }
   .rail h2 { display: block; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 4px 10px 10px; }
@@ -288,6 +313,8 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
       <ul class="cats" id="cats"></ul>
     </nav>
     <main class="content">
+      <div class="mbar" id="mbar"><button class="mback" id="mback" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>Categorii</button><div class="mt"><strong id="mtitle"></strong><span id="mcount"></span></div></div>
+      <section class="tiles" id="tiles" aria-label="Categorii"><h2>Alegeți o categorie</h2><div class="tilegrid" id="tilegrid"></div></section>
       <div class="head">
         <div class="t"><h2 id="title">Toate produsele</h2><div class="count" id="count"></div></div>
         <select id="sort" class="sort" aria-label="Ordonează">
@@ -297,6 +324,7 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
       </div>
       <div class="cpvline" id="cpvline"></div>
       <div class="subs" id="subs"></div>
+      <select class="subsel" id="subsel" aria-label="Tip de produs"></select>
       <div class="grid" id="grid"></div>
       <div class="empty" id="empty" hidden>Niciun produs nu corespunde căutării. Încercați alt termen sau alegeți „Toate produsele”.</div>
       <button class="more" id="more" type="button" hidden>Arată mai multe</button>
@@ -551,7 +579,23 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
     $('more').textContent = `Arată mai multe (${(list.length - S.shown).toLocaleString('ro-RO')} rămase)`;
     $('empty').hidden = list.length > 0;
   }
-  function update() { filter(); renderCats(); renderHead(); renderGrid(true); }
+  const mq = matchMedia('(max-width: 959.98px)');
+  const isHome = () => mq.matches && S.cat < 0 && !S.q.trim();
+  $('tilegrid').innerHTML = D.cats.map((c, i) => { const p = P.find(x => x.cat === i && x.img);
+    return `<button class="tile" type="button" data-tile="${i}"><span class="ti">${p ? imgTag(p.img, '', true) : LEAF}</span><span class="tt"><strong>${esc(c.name)}</strong><span class="n">${catCount[i].toLocaleString('ro-RO')} produse</span></span></button>`; }).join('');
+  function renderMobile() {
+    $('vCatalog').classList.toggle('home', isHome());
+    const q = S.q.trim();
+    $('mtitle').textContent = q ? `Rezultate „${q}”` : (S.cat < 0 ? 'Toate produsele' : D.cats[S.cat].name);
+    $('mcount').textContent = `${list.length.toLocaleString('ro-RO')} ${list.length === 1 ? 'produs' : 'produse'}`;
+    const base = S.cat >= 0 ? matched.filter(p => p.cat === S.cat) : [];
+    const subs = {}; base.forEach(p => { if (p.sub1) subs[p.sub1] = (subs[p.sub1] || 0) + 1; });
+    const names = Object.keys(subs).sort((a, b) => a.localeCompare(b, 'ro'));
+    $('subsel').hidden = names.length < 2;
+    $('subsel').innerHTML = [`<option value="">Toate tipurile (${base.length})</option>`].concat(names.map(n => `<option value="${esc(n)}"${S.sub === n ? ' selected' : ''}>${esc(n)} (${subs[n]})</option>`)).join('');
+  }
+  function update() { filter(); renderCats(); renderHead(); renderMobile(); renderGrid(true); }
+  mq.addEventListener ? mq.addEventListener('change', renderMobile) : mq.addListener(renderMobile);
 
   // ---------- product sheet ----------
   function specRows(p) {
@@ -701,6 +745,7 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
     const go = e.target.closest('[data-go]'); if (!go) return;
     e.preventDefault();
     if ($('dlg').open) $('dlg').close();
+    if (mq.matches && go.dataset.tab === 'catalog' && view === 'catalog' && !isHome()) { goHome(); return; }
     if (go.classList.contains('logo')) { S.cat = -1; S.sub = ''; S.q = ''; $('q').value = ''; $('qclear').hidden = true; update(); }
     show(go.dataset.go);
   });
@@ -713,6 +758,12 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
   const toList = () => { if (innerWidth < 960 && scrollY > listTop()) window.scrollTo(0, listTop()); };
   $('cats').addEventListener('click', e => { const b = e.target.closest('button[data-cat]'); if (!b) return; S.cat = +b.dataset.cat; S.sub = ''; update(); toList(); history.replaceState(null, '', catalogUrl());
     const cur = $('cats').querySelector('[aria-current="true"]'); if (cur && innerWidth < 960) cur.scrollIntoView({ inline: 'center', block: 'nearest' }); });
+  let tilesY = 0;
+  $('tilegrid').addEventListener('click', e => { const b = e.target.closest('[data-tile]'); if (!b) return;
+    tilesY = scrollY; S.cat = +b.dataset.tile; S.sub = ''; update(); history.pushState({ t: 1 }, '', catalogUrl()); window.scrollTo(0, 0); });
+  function goHome() { S.cat = -1; S.sub = ''; S.q = ''; $('q').value = ''; $('qclear').hidden = true; update(); history.replaceState(null, '', catalogUrl()); window.scrollTo(0, tilesY); }
+  $('mback').addEventListener('click', () => { if (history.state && history.state.t && !S.q.trim()) history.back(); else goHome(); });
+  $('subsel').addEventListener('change', e => { S.sub = e.target.value; update(); toList(); });
   $('subs').addEventListener('click', e => { const b = e.target.closest('button[data-sub]'); if (!b) return; S.sub = b.dataset.sub; update(); toList(); });
   let qt; $('q').addEventListener('input', e => { $('qclear').hidden = !e.target.value; clearTimeout(qt); qt = setTimeout(() => {
     const was = S.q.trim(); S.q = e.target.value;
@@ -749,7 +800,9 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
   $('editReq').addEventListener('click', () => { $('done').hidden = true; $('offerForm').hidden = false; });
 
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0].isIntersecting && !$('more').hidden && view === 'catalog') renderGrid(false); }, { rootMargin: '800px' }).observe($('more'));
-  addEventListener('hashchange', fromHash);
+  let pend = false; // hashchange and popstate can both fire for one navigation: route once
+  const route = () => { if (pend) return; pend = true; setTimeout(() => { pend = false; fromHash(); if (isHome()) window.scrollTo(0, tilesY); }); };
+  addEventListener('hashchange', route); addEventListener('popstate', route);
   syncFavUI();
   fromHash();
 })();
