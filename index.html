@@ -106,9 +106,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .tiles h2 { margin: 4px 0 0; font-size: 18px; font-weight: 700; }
 .tilegrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .tile { display: flex; flex-direction: column; text-align: left; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; cursor: pointer; color: var(--ink); font: inherit; }
-.tile { padding: 12px; gap: 10px; min-height: 132px; }
-.tile .ti { width: 64px; height: 64px; border-radius: 16px; background: var(--leaf-soft); display: grid; place-items: center; flex: none; }
-.tile .tt { display: flex; flex-direction: column; gap: 2px; }
+.tile .ti { width: 100%; aspect-ratio: 4 / 3; background: var(--leaf-soft); display: grid; place-items: center; }
+.tile .ti .cic { width: 76%; height: 76%; stroke-width: 2; }
+.tile .tt { padding: 9px 10px 11px; display: flex; flex-direction: column; gap: 2px; }
 .cic { width: 48px; height: 48px; fill: none; stroke: #2f8a34; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .cic .l { fill: #cfeccf; } .cic .d { fill: #9fd6a1; } .cic .s { fill: #ecdcc6; stroke: #8a6a3f; } .cic .w { fill: #fff; }
 .cic .t { fill: #f1c2a4; stroke: #b4683f; } .cic .b { fill: #bfe3f5; stroke: #3b8fc2; }
