@@ -198,6 +198,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .done { background: var(--leaf-soft); border: 1px solid color-mix(in srgb, var(--leaf) 40%, var(--line)); border-radius: 12px; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; }
 .done h3 { margin: 0; font-size: 18px; }
 .done p { margin: 0; }
+.done .mail { white-space: nowrap; font-weight: 700; }
 .done textarea { width: 100%; min-height: 220px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--surface); }
 .mail { font-weight: 700; user-select: all; word-break: break-all; }
 
@@ -380,10 +381,7 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
       <section class="panel">
         <h3>Date instituție</h3>
         <div class="field" data-req><label for="fInst">Instituția / autoritatea contractantă</label><input id="fInst" name="inst" autocomplete="organization"><span class="err" hidden>Completați denumirea instituției.</span></div>
-        <div class="row2">
-          <div class="field"><label for="fCui">CUI / CIF <span class="opt">(opțional)</span></label><input id="fCui" name="cui" inputmode="numeric"></div>
-          <div class="field"><label for="fCity">Localitate, județ <span class="opt">(opțional)</span></label><input id="fCity" name="city" autocomplete="address-level2"></div>
-        </div>
+        <div class="field"><label for="fCity">Localitate, județ <span class="opt">(opțional)</span></label><input id="fCity" name="city" autocomplete="address-level2"></div>
       </section>
 
       <section class="panel">
@@ -400,8 +398,7 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
 
       <section class="panel">
         <h3>Detalii achiziție</h3>
-        <div class="row2">
-          <div class="field"><label for="fProc">Tip achiziție</label>
+        <div class="field"><label for="fProc">Tip achiziție</label>
             <select id="fProc" name="proc">
               <option>Achiziție directă</option>
               <option>Achiziție directă prin catalogul electronic SEAP</option>
@@ -410,8 +407,6 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
               <option>Estimare de preț / studiu de piață</option>
               <option>Nu știu încă</option>
             </select></div>
-          <div class="field"><label for="fWhen">Perioada de livrare dorită <span class="opt">(opțional)</span></label><input id="fWhen" name="when" placeholder="ex. martie–aprilie 2027"></div>
-        </div>
         <div class="field"><label for="fMsg">Mesaj <span class="opt">(opțional)</span></label><textarea id="fMsg" name="msg" placeholder="Locul de livrare, cerințe din caietul de sarcini, alte produse de care aveți nevoie…"></textarea></div>
       </section>
 
@@ -685,9 +680,9 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
   }
   function requestText() {
     const L = ['CERERE DE OFERTĂ – Catalog ROA Garden pentru achiziții publice', '',
-      `Instituția: ${val('fInst')}`, val('fCui') ? `CUI / CIF: ${val('fCui')}` : null, val('fCity') ? `Localitate: ${val('fCity')}` : null, '',
+      `Instituția: ${val('fInst')}`, val('fCity') ? `Localitate: ${val('fCity')}` : null, '',
       `Persoană de contact: ${val('fName')}${val('fRole') ? ', ' + val('fRole') : ''}`, `Email: ${val('fEmail')}`, `Telefon: ${val('fPhone')}`, '',
-      `Tip achiziție: ${val('fProc')}`, val('fWhen') ? `Perioada de livrare dorită: ${val('fWhen')}` : null, ''];
+      `Tip achiziție: ${val('fProc')}`, ''];
     if (favs.length) {
       L.push(`Produse solicitate (${favs.length}):`);
       favs.forEach((f, i) => { const p = BY.get(f.cod); L.push(`${i + 1}. ${p.name} – cod ${p.cod} – CPV ${p.cpv} – ${f.qty} ${p.um}`); });
