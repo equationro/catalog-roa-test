@@ -71,7 +71,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* ---------- Catalog ---------- */
 .main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 12px 28px; }
-.rail { min-width: 0; }
+.rail { min-width: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--toph, 114px)); z-index: 15; background: var(--bg); margin: -12px calc(-1 * var(--gr)) 0 calc(-1 * var(--gl)); padding: 10px var(--gr) 0 var(--gl); transition: box-shadow .15s; }
+.rail.stuck { box-shadow: 0 1px 0 var(--line), 0 6px 12px -8px rgba(0,0,0,.18); }
 .rail h2 { display: none; }
 .cats { list-style: none; margin: 0 calc(-1 * var(--gr)) 0 calc(-1 * var(--gl)); padding: 2px var(--gr) 8px var(--gl); display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .cats::-webkit-scrollbar, .subs::-webkit-scrollbar { display: none; }
@@ -240,7 +241,8 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
   .intro .wrap { padding-block: 22px 24px; }
   .intro h1 { font-size: 32px; }
   .main { grid-template-columns: 260px minmax(0, 1fr); gap: 28px; padding-block: 24px 48px; }
-  .rail { position: sticky; top: 96px; align-self: start; max-height: calc(100vh - 112px); overflow: auto; }
+  .rail { position: sticky; top: 96px; z-index: auto; align-self: start; max-height: calc(100vh - 112px); overflow: auto; margin: 0; padding: 0; background: none; }
+  .rail.stuck { box-shadow: none; }
   .rail h2 { display: block; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 4px 10px 10px; }
   .cats { flex-direction: column; overflow: visible; margin: 0; padding: 0; gap: 2px; }
   .cats button { width: 100%; justify-content: space-between; border: 0; border-radius: 8px; padding: 8px 10px; white-space: normal; text-align: left; background: none; }
@@ -702,14 +704,21 @@ dialog::backdrop { background: rgba(20,30,22,.55); }
     if (go.classList.contains('logo')) { S.cat = -1; S.sub = ''; S.q = ''; $('q').value = ''; $('qclear').hidden = true; update(); }
     show(go.dataset.go);
   });
-  $('cats').addEventListener('click', e => { const b = e.target.closest('button[data-cat]'); if (!b) return; S.cat = +b.dataset.cat; S.sub = ''; update(); history.replaceState(null, '', catalogUrl());
+  const top = document.querySelector('.top'), rail = document.querySelector('.rail'), mainEl = document.querySelector('.main');
+  const setTop = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px');
+  setTop(); if (window.ResizeObserver) new ResizeObserver(setTop).observe(top); else addEventListener('resize', setTop);
+  const listTop = () => mainEl.getBoundingClientRect().top + scrollY - top.getBoundingClientRect().bottom;
+  const onScroll = () => rail.classList.toggle('stuck', innerWidth < 960 && view === 'catalog' && scrollY > listTop() + 1);
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
+  const toList = () => { if (innerWidth < 960 && scrollY > listTop()) window.scrollTo(0, listTop()); };
+  $('cats').addEventListener('click', e => { const b = e.target.closest('button[data-cat]'); if (!b) return; S.cat = +b.dataset.cat; S.sub = ''; update(); toList(); history.replaceState(null, '', catalogUrl());
     const cur = $('cats').querySelector('[aria-current="true"]'); if (cur && innerWidth < 960) cur.scrollIntoView({ inline: 'center', block: 'nearest' }); });
-  $('subs').addEventListener('click', e => { const b = e.target.closest('button[data-sub]'); if (!b) return; S.sub = b.dataset.sub; update(); });
+  $('subs').addEventListener('click', e => { const b = e.target.closest('button[data-sub]'); if (!b) return; S.sub = b.dataset.sub; update(); toList(); });
   let qt; $('q').addEventListener('input', e => { $('qclear').hidden = !e.target.value; clearTimeout(qt); qt = setTimeout(() => {
     const was = S.q.trim(); S.q = e.target.value;
     if (!was && S.q.trim() && S.cat >= 0) { S.cat = -1; S.sub = ''; }
     if (view !== 'catalog') show('catalog');
-    update(); history.replaceState(null, '', catalogUrl()); }, 140); });
+    update(); toList(); history.replaceState(null, '', catalogUrl()); }, 140); });
   $('q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   $('qclear').addEventListener('click', () => { $('q').value = ''; $('qclear').hidden = true; S.q = ''; update(); $('q').focus(); });
   $('sort').addEventListener('change', e => { S.sort = e.target.value; update(); });
